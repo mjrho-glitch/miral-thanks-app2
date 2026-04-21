@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>감사해U - 밀알복지재단</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; overflow-x: hidden; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes popIn { from { opacity: 0; transform: scale(.75); } to { opacity: 1; transform: scale(1); } }
+    @keyframes badgePop { from { transform: scale(0); } to { transform: scale(1); } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useRef, useCallback, useEffect } = React;
+
+    const SHEET_URL = "https://script.google.com/macros/s/AKfycbwVO2_VXxxfolnyI_Dwv1T2FVaZ5AKP6Odqlgzj6kQmR8tfUr4SeQwZZsRyyfgga6r_OQ/exec";
+
+    const STAFF = [
+      {dept:"복지재단",name:"정형석",rank:"상임대표"},{dept:"복지부문",name:"한상호",rank:"복지부문장"},
+      {dept:"경영지원본부",name:"정성찬",rank:"본부장"},{dept:"경영지원본부",name:"김학수",rank:"대리"},
+      {dept:"경영지원본부",name:"박주미",rank:"간사"},{dept:"경영지원본부",name:"차정현",rank:"과장(팀장)"},
+      {dept:"경영지원본부",name:"김태우",rank:"대리"},{dept:"경영지원본부",name:"오승영",rank:"대리"},
+      {dept:"경영지원본부",name:"장정희",rank:"-"},{dept:"기획실",name:"조요셉",rank:"과장(실장)"},
+      {dept:"기획실",name:"송혜란",rank:"과장(팀장)"},{dept:"기획실",name:"노다은",rank:"간사"},
+      {dept:"기획실",name:"석진한",rank:"대리"},{dept:"기획실",name:"이서진",rank:"간사"},
+      {dept:"인재경영실",name:"이현진",rank:"부장(실장)"},{dept:"인재경영실",name:"조은애",rank:"과장(팀장)"},
+      {dept:"인재경영실",name:"나경미",rank:"과장"},{dept:"인재경영실",name:"김지은",rank:"간사"},
+      {dept:"인재경영실",name:"손경빈",rank:"간사"},{dept:"인재경영실",name:"문정은",rank:"과장(팀장)"},
+      {dept:"인재경영실",name:"김진일",rank:"간사"},{dept:"인재경영실",name:"노민정",rank:"간사"},
+      {dept:"재무실",name:"권순자",rank:"부장(실장)"},{dept:"재무실",name:"강지수",rank:"과장(팀장)"},
+      {dept:"재무실",name:"고지후",rank:"과장(팀장)"},{dept:"재무실",name:"류혜준",rank:"간사"},
+      {dept:"재무실",name:"최선우",rank:"간사"},{dept:"재무실",name:"권예진",rank:"간사"},
+      {dept:"재무실",name:"박재연",rank:"대리"},{dept:"재무실",name:"조아영(B)",rank:"대리"},
+      {dept:"커뮤니케이션실",name:"이수은",rank:"부장(실장)"},{dept:"커뮤니케이션실",name:"강선덕",rank:"홍보위원장"},
+      {dept:"커뮤니케이션실",name:"강희연",rank:"대리(팀장)"},{dept:"커뮤니케이션실",name:"박지수",rank:"간사"},
+      {dept:"커뮤니케이션실",name:"오솔길",rank:"과장(팀장)"},{dept:"커뮤니케이션실",name:"유종화",rank:"간사"},
+      {dept:"커뮤니케이션실",name:"조예본",rank:"간사"},{dept:"커뮤니케이션실",name:"노혜진",rank:"간사"},
+      {dept:"커뮤니케이션실",name:"김봉섭",rank:"과장(팀장)"},{dept:"커뮤니케이션실",name:"배용호",rank:"과장"},
+      {dept:"커뮤니케이션실",name:"서시내",rank:"대리"},{dept:"커뮤니케이션실",name:"장설아",rank:"대리"},
+      {dept:"커뮤니케이션실",name:"임정인",rank:"간사"},{dept:"미션사업실·후원협력실",name:"고성원",rank:"본부장"},
+      {dept:"미디어사업실",name:"윤성우",rank:"부장(실장)"},{dept:"미디어사업실",name:"김민아",rank:"과장(팀장)"},
+      {dept:"미디어사업실",name:"전정우",rank:"대리"},{dept:"미디어사업실",name:"황재원",rank:"대리"},
+      {dept:"미디어사업실",name:"최영은",rank:"간사"},{dept:"온라인사업실",name:"박송희",rank:"과장(실장)"},
+      {dept:"온라인사업실",name:"임경아",rank:"과장(팀장)"},{dept:"온라인사업실",name:"전언지",rank:"대리"},
+      {dept:"온라인사업실",name:"임차영",rank:"간사"},{dept:"온라인사업실",name:"송시명",rank:"대리"},
+      {dept:"온라인사업실",name:"이민아",rank:"간사"},{dept:"온라인사업실",name:"방기빈",rank:"대리"},
+      {dept:"온라인사업실",name:"문한나",rank:"과장(팀장)"},{dept:"온라인사업실",name:"이성은",rank:"간사"},
+      {dept:"온라인사업실",name:"김민교",rank:"간사"},{dept:"온라인사업실",name:"정이든",rank:"과장(팀장)"},
+      {dept:"온라인사업실",name:"유은예",rank:"대리"},{dept:"후원협력실",name:"유경민",rank:"과장(팀장)"},
+      {dept:"후원협력실",name:"김다은(B)",rank:"대리"},{dept:"후원협력실",name:"유은혜",rank:"대리"},
+      {dept:"후원협력실",name:"윤주영",rank:"대리"},{dept:"후원협력실",name:"김소희(B)",rank:"간사"},
+      {dept:"후원협력실",name:"권해란",rank:"대리"},{dept:"후원협력실",name:"경지혜",rank:"과장(팀장)"},
+      {dept:"후원협력실",name:"이예준",rank:"대리"},{dept:"후원협력실",name:"이가을",rank:"대리"},
+      {dept:"후원협력실",name:"김지윤",rank:"간사"},{dept:"후원협력실",name:"박하진",rank:"간사"},
+      {dept:"후원협력실",name:"박한별",rank:"대리"},{dept:"후원협력실",name:"이현선",rank:"간사"},
+      {dept:"후원협력실",name:"최미정",rank:"간사"},{dept:"후원협력실",name:"구주현",rank:"간사"},
+      {dept:"후원협력실",name:"김서윤",rank:"간사"},{dept:"후원협력실",name:"조윤정",rank:"간사"},
+      {dept:"후원협력실",name:"석원영",rank:"과장(팀장)"},{dept:"후원협력실",name:"권용일",rank:"대리"},
+      {dept:"후원협력실",name:"정현석",rank:"대리"},{dept:"후원협력실",name:"김소은",rank:"간사"},
+      {dept:"대외협력실",name:"연보라",rank:"부장(실장)"},{dept:"대외협력실",name:"안석환",rank:"대리(팀장)"},
+      {dept:"대외협력실",name:"최인기",rank:"대리"},{dept:"대외협력실",name:"김종진",rank:"대리"},
+      {dept:"대외협력실",name:"김현준",rank:"간사"},{dept:"대외협력실",name:"김건우",rank:"간사"},
+      {dept:"대외협력실",name:"고혜련",rank:"간사"},{dept:"대외협력실",name:"신선호",rank:"간사"},
+      {dept:"대외협력실",name:"김소빈",rank:"간사"},{dept:"대외협력실",name:"홍영서",rank:"간사"},
+      {dept:"대외협력실",name:"유선교",rank:"간사"},{dept:"대외협력실",name:"한은선",rank:"간사"},
+      {dept:"대외협력실",name:"김한중",rank:"간사"},{dept:"대외협력실",name:"이요한",rank:"간사"},
+      {dept:"대외협력실",name:"최예진",rank:"간사"},{dept:"대외협력실",name:"최휘규",rank:"간사"},
+      {dept:"대외협력실",name:"박재경",rank:"간사"},{dept:"대외협력실",name:"임지륜",rank:"간사"},
+      {dept:"대외협력실",name:"조아영(A)",rank:"간사"},{dept:"대외협력실",name:"황태희",rank:"간사"},
+      {dept:"대외협력실",name:"김세례",rank:"대리"},{dept:"대외협력실",name:"조재영",rank:"대리"},
+      {dept:"대외협력실",name:"한대인",rank:"대리"},{dept:"대외협력실",name:"이현옥",rank:"간사"},
+      {dept:"대외협력실",name:"이광수",rank:"간사"},{dept:"대외협력실",name:"안미란",rank:"대리"},
+      {dept:"대외협력실",name:"배기웅",rank:"간사"},{dept:"대외협력실",name:"양승찬",rank:"간사"},
+      {dept:"대외협력실",name:"손효정",rank:"간사"},{dept:"대외협력실",name:"이창조",rank:"간사"},
+      {dept:"대외협력실",name:"정우섭",rank:"지부장"},{dept:"대외협력실",name:"고은별",rank:"간사"},
+      {dept:"대외협력실",name:"조유미",rank:"간사"},{dept:"대외협력실",name:"김형주",rank:"대리"},
+      {dept:"대외협력실",name:"김남철",rank:"대리"},{dept:"대외협력실",name:"권순명",rank:"간사"},
+      {dept:"대외협력실",name:"서영민",rank:"간사"},{dept:"대외협력실",name:"유진",rank:"간사"},
+      {dept:"대외협력실",name:"김아영",rank:"지부장"},{dept:"대외협력실",name:"김은지",rank:"대리"},
+      {dept:"대외협력실",name:"이경욱",rank:"대리"},{dept:"대외협력실",name:"황나현",rank:"대리"},
+      {dept:"대외협력실",name:"차여경",rank:"간사"},{dept:"대외협력실",name:"이민우",rank:"간사"},
+      {dept:"대외협력실",name:"박상수",rank:"간사"},{dept:"대외협력실",name:"김봉주",rank:"간사"},
+      {dept:"대외협력실",name:"나명훈",rank:"대리"},{dept:"대외협력실",name:"이애진",rank:"대리"},
+      {dept:"대외협력실",name:"이지호",rank:"간사"},{dept:"대외협력실",name:"신민지",rank:"간사"},
+      {dept:"대외협력실",name:"신지혜",rank:"간사"},{dept:"대외협력실",name:"임지혜",rank:"간사"},
+      {dept:"대외협력실",name:"정은지",rank:"간사"},{dept:"대외협력실",name:"엄상현",rank:"대리"},
+      {dept:"대외협력실",name:"강병권",rank:"간사"},{dept:"ESG협력실",name:"조성결",rank:"과장(실장)"},
+      {dept:"ESG협력실",name:"황슬기",rank:"과장(팀장)"},{dept:"ESG협력실",name:"이은용",rank:"대리"},
+      {dept:"ESG협력실",name:"김지수",rank:"대리"},{dept:"ESG협력실",name:"박지혜",rank:"대리"},
+      {dept:"ESG협력실",name:"서지민",rank:"대리"},{dept:"ESG협력실",name:"이수진",rank:"간사"},
+      {dept:"ESG협력실",name:"이수진(B)",rank:"간사"},{dept:"ESG협력실",name:"심현진",rank:"대리"},
+      {dept:"ESG협력실",name:"조유나",rank:"대리(팀장)"},{dept:"ESG협력실",name:"민주원",rank:"대리"},
+      {dept:"ESG협력실",name:"하은성",rank:"대리"},{dept:"ESG협력실",name:"장하영(A)",rank:"간사"},
+      {dept:"ESG협력실",name:"이시온",rank:"간사"},{dept:"ESG협력실",name:"김호경",rank:"과장(팀장)"},
+      {dept:"ESG협력실",name:"부예은",rank:"대리"},{dept:"ESG협력실",name:"장하영(B)",rank:"대리"},
+      {dept:"본부",name:"황대벽",rank:"본부장"},{dept:"국내사업실",name:"김래홍",rank:"과장(실장)"},
+      {dept:"국내사업실",name:"장희수",rank:"과장(팀장)"},{dept:"국내사업실",name:"양철훈",rank:"대리"},
+      {dept:"국내사업실",name:"최재민",rank:"대리"},{dept:"국내사업실",name:"조영훈",rank:"대리"},
+      {dept:"국내사업실",name:"조수연",rank:"간사"},{dept:"국내사업실",name:"고민준",rank:"대리"},
+      {dept:"국내사업실",name:"정힘찬",rank:"대리"},{dept:"국내사업실",name:"강은혜",rank:"대리"},
+      {dept:"국내사업실",name:"안하영",rank:"간사"},{dept:"국내사업실",name:"엄효상",rank:"간사"},
+      {dept:"국내사업실",name:"박우홍",rank:"간사"},{dept:"국내사업실",name:"서다인",rank:"간사"},
+      {dept:"국내사업실",name:"우요섭",rank:"과장(팀장)"},{dept:"국내사업실",name:"조승혜",rank:"대리"},
+      {dept:"국내사업실",name:"임재희",rank:"대리"},{dept:"밀알문화예술센터",name:"정규태",rank:"과장(센터장)"},
+      {dept:"밀알문화예술센터",name:"김민정",rank:"과장(팀장)"},{dept:"밀알문화예술센터",name:"백승진",rank:"대리"},
+      {dept:"밀알문화예술센터",name:"강연구",rank:"간사"},{dept:"밀알문화예술센터",name:"명상우",rank:"대리(팀장)"},
+      {dept:"밀알문화예술센터",name:"김한솔(A)",rank:"간사"},{dept:"밀알문화예술센터",name:"최미은",rank:"간사"},
+      {dept:"밀알문화예술센터",name:"진승연",rank:"-"},{dept:"밀알장애인활동지원센터",name:"구자영",rank:"소장"},
+      {dept:"밀알장애인활동지원센터",name:"유권신",rank:"사무국장"},{dept:"밀알장애인활동지원센터",name:"김은비",rank:"대리(팀장)"},
+      {dept:"밀알장애인활동지원센터",name:"정우림",rank:"대리"},{dept:"밀알장애인활동지원센터",name:"홍혜원",rank:"간사"},
+      {dept:"밀알장애인활동지원센터",name:"박은진",rank:"대리(팀장)"},{dept:"밀알장애인활동지원센터",name:"권혜주",rank:"간사"},
+      {dept:"밀알장애인활동지원센터",name:"신예지",rank:"간사"},{dept:"밀알장애인활동지원센터",name:"임경천",rank:"간사"},
+      {dept:"밀알장애인활동지원센터",name:"장지현",rank:"간사"},{dept:"밀알장애인활동지원센터",name:"정하연",rank:"간사"},
+      {dept:"밀알장애인활동지원센터",name:"허정모",rank:"간사"},{dept:"밀알장애인활동지원센터",name:"정춘자",rank:"-"},
+      {dept:"주간활동서비스센터",name:"정우석",rank:"과장(센터장)"},{dept:"주간활동서비스센터",name:"김성민",rank:"대리"},
+      {dept:"주간활동서비스센터",name:"손승현",rank:"간사"},{dept:"주간활동서비스센터",name:"김영현",rank:"대리"},
+      {dept:"주간활동서비스센터",name:"박채원",rank:"간사"},{dept:"주간활동서비스센터",name:"이한별",rank:"간사"},
+      {dept:"헬렌켈러센터",name:"홍유미",rank:"과장(센터장)"},{dept:"헬렌켈러센터",name:"임민경",rank:"과장"},
+      {dept:"헬렌켈러센터",name:"박새아",rank:"간사"},{dept:"헬렌켈러센터",name:"최혜인",rank:"간사"},
+      {dept:"헬렌켈러센터",name:"박혜경",rank:"대리(팀장)"},{dept:"헬렌켈러센터",name:"이진호",rank:"간사"},
+      {dept:"헬렌켈러 시청각장애인학습지원센터",name:"구영호",rank:"과장(센터장)"},{dept:"헬렌켈러 시청각장애인학습지원센터",name:"손창환",rank:"간사"},
+      {dept:"헬렌켈러 시청각장애인학습지원센터",name:"홍수경",rank:"대리"},{dept:"헬렌켈러 시청각장애인학습지원센터",name:"백수정",rank:"대리"},
+      {dept:"헬렌켈러 시청각장애인학습지원센터",name:"정연주",rank:"간사"},{dept:"헬렌켈러 시청각장애인학습지원센터",name:"김다연",rank:"간사"},
+      {dept:"국제사업실",name:"김대현",rank:"부장(실장)"},{dept:"국제사업실",name:"김광훈",rank:"과장(팀장)"},
+      {dept:"국제사업실",name:"이하람",rank:"대리"},{dept:"국제사업실",name:"오지원",rank:"간사"},
+      {dept:"국제사업실",name:"박예은",rank:"간사"},{dept:"국제사업실",name:"장영준",rank:"간사(인턴)"},
+      {dept:"국제사업실",name:"정은실",rank:"PM"},{dept:"국제사업실",name:"서현영",rank:"간사(인턴)"},
+      {dept:"국제사업실",name:"전예지",rank:"대리"},{dept:"국제사업실",name:"최재원",rank:"간사"},
+      {dept:"국제사업실",name:"박소연",rank:"간사(인턴)"},{dept:"국제사업실",name:"이예은",rank:"대리(팀장)"},
+      {dept:"국제사업실",name:"김미정",rank:"대리"},{dept:"국제사업실",name:"김민서",rank:"간사(인턴)"},
+      {dept:"국제사업실",name:"김해영",rank:"희망사업본부장"},{dept:"국제사업실",name:"전혜진",rank:"간사"},
+      {dept:"국제사업실",name:"김유진(해외)",rank:"간사"},{dept:"국제사업실",name:"정문수",rank:"지부장(파견)"},
+      {dept:"국제사업실",name:"김태경",rank:"간사"},{dept:"국제사업실",name:"김하라",rank:"PM"},
+      {dept:"국제사업실",name:"정옥선",rank:"사무장"},{dept:"국제사업실",name:"금채원",rank:"PM"},
+      {dept:"국제사업실",name:"안형구",rank:"지부장"},{dept:"국제사업실",name:"김진영",rank:"PM"},
+      {dept:"국제사업실",name:"김기훈",rank:"PM"},{dept:"국제사업실",name:"박소미",rank:"PM"},
+      {dept:"국제사업실",name:"최현우",rank:"PM"},{dept:"국제사업실",name:"경제현",rank:"대리"},
+      {dept:"국제사업실",name:"백창희",rank:"PM"},{dept:"국제사업실",name:"배은선",rank:"과장(지부장)"},
+      {dept:"국제사업실",name:"정혜수",rank:"PM"},{dept:"국제사업실",name:"이지훈",rank:"간사"},
+      {dept:"국제사업실",name:"이규원",rank:"간사"},{dept:"국제사업실",name:"김소희(국제)",rank:"간사"},
+      {dept:"굿윌부문",name:"한상욱",rank:"굿윌부문장"},{dept:"굿윌부문",name:"홍세원",rank:"굿윌기획본부장"},
+      {dept:"굿윌부문",name:"배국환",rank:"부장"},{dept:"굿윌부문",name:"최정아",rank:"디자인실장"},
+      {dept:"굿윌부문",name:"한신근",rank:"매니저"},{dept:"굿윌부문",name:"유의성",rank:"대리"},
+      {dept:"굿윌부문",name:"김영덕",rank:"과장(팀장)"},{dept:"굿윌부문",name:"최시온",rank:"간사"},
+      {dept:"굿윌부문",name:"김한솔(B)",rank:"간사"},{dept:"굿윌부문",name:"황서영",rank:"간사"},
+      {dept:"굿윌부문",name:"조진석",rank:"과장(팀장)"},{dept:"굿윌부문",name:"채민혜",rank:"간사"},
+      {dept:"굿윌부문",name:"김예찬",rank:"간사"},{dept:"굿윌부문",name:"노태수",rank:"간사"},
+      {dept:"굿윌부문",name:"김영갑",rank:"센터장"},{dept:"굿윌부문",name:"김정환",rank:"대리"},
+      {dept:"굿윌부문",name:"나용수",rank:"과장"},{dept:"굿윌부문",name:"황인관",rank:"간사"},
+      {dept:"굿윌부문",name:"박명호",rank:"감사실장"},{dept:"굿윌부문",name:"이준형",rank:"과장(팀장)"},
+      {dept:"굿윌부문",name:"한지은",rank:"간사"},{dept:"굿윌부문",name:"최민선",rank:"간사"},
+      {dept:"굿윌부문",name:"한정섭",rank:"매니저"},
+    ];
+
+    const staffLabel = s => `${s.dept} ${s.name} ${s.rank}`;
+    const staffKey   = s => `${s.name}__${s.dept}`;
+    const TEMPLATES = ["오늘 바쁠 때 도와줘서 정말 고마워요!","항상 꼼꼼하게 챙겨줘서 감사해요 🙏","밝은 에너지로 팀 분위기 살려줬어요!","어려운 일 맡아줘서 정말 힘이 됐어요 💪","따뜻한 말 한마디가 큰 위로가 됐어요 🌱","묵묵히 해줘서 감사해요, 덕분에 잘 됐어요!"];
+    const GOAL_TEMP = 100;
+
+    // --- 앱 메인 컴포넌트 ---
+    function App() {
+      const [step, setStep] = useState("name");
+      const [userObj, setUserObj] = useState(null);
+      const [myTemp, setMyTemp] = useState(36.5);
+      const [recipient, setRecipient] = useState(null);
+      const [selectedTemplate, setSelectedTemplate] = useState(null);
+      const [customMsg, setCustomMsg] = useState("");
+
+      const handleStart = () => { if(userObj) setStep("main"); };
+      
+      const handleSubmit = () => {
+        const params = new URLSearchParams({
+          fromName: userObj.name, fromDept: userObj.dept,
+          toName: recipient ? recipient.name : "",
+          message: selectedTemplate !== null ? TEMPLATES[selectedTemplate] : customMsg
+        });
+        window.open(`${SHEET_URL}?${params.toString()}`, "_blank");
+        alert("감사 마음이 전달되었습니다! (새 창 확인)");
+        setStep("main");
+      };
+
+      if (step === "name") return (
+        <div style={{padding:20, textAlign:'center', marginTop:50}}>
+          <h1>🌱 감사해U</h1>
+          <p>본인 이름을 선택해주세요.</p>
+          <select onChange={(e) => setUserObj(STAFF.find(s => staffKey(s) === e.target.value))} style={{padding:10, width:'80%', maxWidth:300}}>
+            <option value="">이름 선택...</option>
+            {STAFF.map(s => <option key={staffKey(s)} value={staffKey(s)}>{staffLabel(s)}</option>)}
+          </select>
+          <br/><br/>
+          <button onClick={handleStart} style={{padding:'10px 20px', background:'#2d7a4f', color:'white', border:'none', borderRadius:5}}>시작하기</button>
+        </div>
+      );
+
+      return (
+        <div style={{padding:20, textAlign:'center'}}>
+          <h2>반가워요, {userObj.name}님!</h2>
+          <div style={{fontSize:30, margin:'20px 0'}}>🌡️ {myTemp}°C</div>
+          <hr/>
+          <h3>누구에게 감사하시나요?</h3>
+          <select onChange={(e) => setRecipient(STAFF.find(s => staffKey(s) === e.target.value))} style={{padding:10, width:'80%', maxWidth:300}}>
+            <option value="">동료 선택...</option>
+            {STAFF.filter(s => staffKey(s) !== staffKey(userObj)).map(s => <option key={staffKey(s)} value={staffKey(s)}>{staffLabel(s)}</option>)}
+          </select>
+          <div style={{marginTop:20}}>
+            {TEMPLATES.map((t, i) => (
+              <button key={i} onClick={() => setSelectedTemplate(i)} style={{display:'block', width:'100%', margin:'5px 0', padding:10, background: selectedTemplate === i ? '#d4f0e0' : '#fff', border:'1px solid #ddd'}}>
+                {t}
+              </button>
+            ))}
+          </div>
+          <button onClick={handleSubmit} style={{marginTop:20, padding:'15px 30px', background:'#2d7a4f', color:'white', border:'none', borderRadius:5, fontWeight:'bold'}}>감사 전송하기 💚</button>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
